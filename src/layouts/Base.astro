@@ -1,0 +1,282 @@
+---
+import { getCollection } from 'astro:content';
+import '../styles/global.css';
+import { profile } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = profile.intro } = Astro.props;
+const pageTitle = title ? `${title} · ${profile.name}` : `${profile.name} · ${profile.role}`;
+const path = Astro.url.pathname;
+
+const hasPosts = (await getCollection('blog', ({ data }) => !data.draft)).length > 0;
+const nav = [
+  { href: '/#experience', label: 'Experience' },
+  { href: '/#pipeline', label: 'Pipeline' },
+  { href: '/projects/', label: 'Projects' },
+  ...(hasPosts ? [{ href: '/blog/', label: 'Writing' }] : []),
+  { href: '/uses/', label: 'Uses' },
+  { href: '/resume/', label: 'Resume' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(path, Astro.site)} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#f8f8f6" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      // Apply a saved dark choice before first paint so the page never flashes.
+      try {
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="container bar">
+        <a class="brand" href="/" aria-label="Home">
+          <span class="mono">SB</span>
+          <span class="brand-name">{profile.name}</span>
+        </a>
+        <nav class="nav" aria-label="Main">
+          {
+            nav.map((item) => (
+              <a href={item.href} aria-current={path.startsWith(item.href) && item.href !== '/' ? 'page' : undefined}>
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+        <div class="actions">
+          <button class="theme-toggle" type="button" aria-label="Switch to dark theme" data-theme-toggle>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></g></svg>
+          </button>
+          <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" data-menu-toggle>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container foot">
+        <p>© {new Date().getFullYear()} {profile.name}. Built with Astro, deployed to GitHub Pages by GitHub Actions.</p>
+        <p class="foot-links">
+          <a href={profile.github}>GitHub</a>
+          <a href={profile.linkedin}>LinkedIn</a>
+          <a href={`mailto:${profile.email}`}>Email</a>
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      const root = document.documentElement;
+      const toggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+      const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+
+      function sync() {
+        const dark = root.dataset.theme === 'dark';
+        toggle?.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+        meta?.setAttribute('content', dark ? '#0c0f14' : '#f8f8f6');
+      }
+      sync();
+
+      toggle?.addEventListener('click', () => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        if (next === 'dark') root.dataset.theme = 'dark';
+        else delete root.dataset.theme;
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {}
+        sync();
+      });
+
+      const menuBtn = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+      const header = document.querySelector('.site-header');
+      menuBtn?.addEventListener('click', () => {
+        const open = header?.classList.toggle('menu-open') ?? false;
+        menuBtn.setAttribute('aria-expanded', String(open));
+        menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      });
+      document.querySelectorAll('.nav a').forEach((a) =>
+        a.addEventListener('click', () => {
+          header?.classList.remove('menu-open');
+          menuBtn?.setAttribute('aria-expanded', 'false');
+        }),
+      );
+    </script>
+
+    <style>
+      .skip {
+        position: absolute;
+        left: -9999px;
+      }
+      .skip:focus {
+        left: 16px;
+        top: 12px;
+        z-index: 100;
+        background: var(--surface);
+        padding: 8px 12px;
+        border-radius: 8px;
+      }
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: color-mix(in srgb, var(--bg) 85%, transparent);
+        backdrop-filter: saturate(1.4) blur(12px);
+        -webkit-backdrop-filter: saturate(1.4) blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+      .bar {
+        height: 64px;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 15px;
+        margin-right: auto;
+      }
+      .mono {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .nav {
+        display: flex;
+        gap: 4px;
+      }
+      .nav a {
+        text-decoration: none;
+        font-size: 14.5px;
+        color: var(--ink-2);
+        padding: 6px 10px;
+        border-radius: 8px;
+        transition: color 0.15s ease, background-color 0.15s ease;
+      }
+      .nav a:hover,
+      .nav a[aria-current='page'] {
+        color: var(--ink);
+        background: var(--surface-2);
+      }
+      .actions {
+        display: flex;
+        gap: 6px;
+      }
+      .theme-toggle,
+      .menu-toggle {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 9px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink-2);
+        cursor: pointer;
+      }
+      .theme-toggle:hover,
+      .menu-toggle:hover {
+        color: var(--ink);
+        border-color: var(--ink-3);
+      }
+      .icon-sun,
+      :global([data-theme='dark']) .icon-moon {
+        display: none;
+      }
+      :global([data-theme='dark']) .icon-sun {
+        display: block;
+      }
+      .menu-toggle {
+        display: none;
+      }
+      .site-footer {
+        border-top: 1px solid var(--border);
+        padding: 32px 0 40px;
+        font-size: 14px;
+        color: var(--ink-3);
+      }
+      .foot {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .foot-links {
+        display: flex;
+        gap: 18px;
+      }
+      .foot-links a {
+        text-decoration: none;
+      }
+      .foot-links a:hover {
+        color: var(--ink);
+      }
+      @media (max-width: 880px) {
+        .brand-name {
+          display: none;
+        }
+        .menu-toggle {
+          display: grid;
+        }
+        .nav {
+          display: none;
+          position: absolute;
+          top: 64px;
+          left: 0;
+          right: 0;
+          flex-direction: column;
+          padding: 8px 16px 16px;
+          background: var(--bg);
+          border-bottom: 1px solid var(--border);
+        }
+        .nav a {
+          padding: 12px;
+          font-size: 16px;
+        }
+        .site-header.menu-open .nav {
+          display: flex;
+        }
+      }
+    </style>
+  </body>
+</html>

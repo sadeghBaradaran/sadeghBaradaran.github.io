@@ -1,0 +1,59 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', ({ data }) => data.status !== 'planned');
+  return projects.map((p) => ({ params: { slug: p.id }, props: { project: p } }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const { title, summary, proves, status, stack, repo } = project.data;
+const statusLabel = { shipped: 'Shipped', 'in-progress': 'In progress', planned: 'Planned' }[status];
+---
+
+<Base title={title} description={summary}>
+  <PageHeader eyebrow="Project" title={title} lede={summary}>
+    <div class="meta">
+      <span class={`status status-${status}`}>{statusLabel}</span>
+      {stack.map((s) => <span class="chip">{s}</span>)}
+    </div>
+    <p class="proves"><strong>Shows:</strong> {proves}</p>
+    {repo && <a class="btn" href={repo}>View the repo on GitHub ↗</a>}
+  </PageHeader>
+  <div class="container body">
+    <div class="prose"><Content /></div>
+    <p class="back"><a href="/projects/">← All projects</a></p>
+  </div>
+</Base>
+
+<style>
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 22px;
+    align-items: center;
+  }
+  .proves {
+    margin: 16px 0 20px;
+    color: var(--ink-2);
+  }
+  .proves strong {
+    color: var(--ink);
+  }
+  .body {
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+    padding-bottom: 96px;
+  }
+  .back {
+    margin-top: 48px;
+  }
+  .back a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+</style>

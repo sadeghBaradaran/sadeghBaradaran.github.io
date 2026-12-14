@@ -1,0 +1,80 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHeader from '../../components/PageHeader.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+
+<Base title="Writing" description="Postmortems, migration notes and how-tos from running Kubernetes on AWS and on-prem.">
+  <PageHeader
+    eyebrow="Writing"
+    title="Notes from the platform"
+    lede="Postmortems, migration notes and how-tos from running Kubernetes on AWS and on-prem."
+  />
+  <div class="container list">
+    {
+      posts.length === 0 ? (
+        <p class="empty">No posts yet. The first ones will be postmortems from the incident drills and notes from the AWS migration.</p>
+      ) : (
+        <ul>
+          {posts.map((post) => (
+            <li>
+              <a href={`/blog/${post.id}/`}>
+                <h2>{post.data.title}</h2>
+                <p>{post.data.description}</p>
+                <span>
+                  {fmt(post.data.date)}
+                  {post.data.tags.length > 0 && ` · ${post.data.tags.join(', ')}`}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .list {
+    padding-bottom: 96px;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--border);
+  }
+  li a {
+    display: block;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
+  }
+  h2 {
+    font-size: 20px;
+    letter-spacing: -0.01em;
+  }
+  li a:hover h2 {
+    color: var(--accent);
+  }
+  p {
+    margin-top: 6px;
+    color: var(--ink-2);
+  }
+  span {
+    display: block;
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--ink-3);
+  }
+  .empty {
+    padding: 22px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    color: var(--ink-2);
+  }
+</style>

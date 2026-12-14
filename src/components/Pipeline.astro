@@ -1,0 +1,246 @@
+---
+import { Code } from 'astro:components';
+import { pipeline } from '../data/site';
+---
+
+<div class="pipe" data-pipe>
+  <ol class="stages" role="tablist" aria-label="Pipeline stages">
+    {
+      pipeline.map((s, i) => (
+        <li>
+          <button
+            type="button"
+            role="tab"
+            id={`stage-${s.id}`}
+            aria-controls="stage-detail"
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+            data-index={i}
+          >
+            <span class="n">{String(i + 1).padStart(2, '0')}</span>
+            <span class="label">{s.label}</span>
+            <span class="tool">{s.tool}</span>
+          </button>
+        </li>
+      ))
+    }
+  </ol>
+  <div class="detail" id="stage-detail" role="tabpanel" aria-live="polite">
+    {
+      pipeline.map((s, i) => (
+        <div class="detail-grid" data-detail={i} hidden={i !== 0}>
+          <div>
+            <p class="detail-head">
+              <span class="stage-n">Stage {String(i + 1).padStart(2, '0')}</span>
+              <span class="chip">{s.tool}</span>
+            </p>
+            <h3 class="detail-title">{s.label}</h3>
+            <p class="detail-body">{s.detail}</p>
+            <p class="detail-note">Simplified example of the pattern.</p>
+          </div>
+          <figure class="codecard">
+            <figcaption>
+              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="fname">{s.file}</span>
+              <span class="lang">{s.lang}</span>
+            </figcaption>
+            <Code code={s.code} lang={s.lang as any} themes={{ light: 'github-light', dark: 'github-dark' }} />
+          </figure>
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-pipe]').forEach((pipe) => {
+    const tabs = Array.from(pipe.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const details = Array.from(pipe.querySelectorAll<HTMLElement>('[data-detail]'));
+    const select = (i: number) => {
+      tabs.forEach((t, j) => {
+        t.setAttribute('aria-selected', String(i === j));
+        t.tabIndex = i === j ? 0 : -1;
+      });
+      details.forEach((d, j) => (d.hidden = i !== j));
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const n = (i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
+        select(n);
+        tabs[n].focus();
+      });
+    });
+  });
+</script>
+
+<style>
+  .pipe {
+    margin-top: 36px;
+  }
+  .stages {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    position: relative;
+  }
+  .stages li {
+    position: relative;
+  }
+  .stages li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -10px;
+    width: 10px;
+    height: 1px;
+    background: var(--border);
+  }
+  .stages button {
+    width: 100%;
+    height: 100%;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .stages button:hover {
+    border-color: var(--ink-3);
+  }
+  .stages button[aria-selected='true'] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .n {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  [aria-selected='true'] .n {
+    color: var(--accent);
+  }
+  .label {
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .tool {
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .detail {
+    margin-top: 14px;
+    padding: 24px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+  .detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 28px;
+    align-items: start;
+  }
+  .detail-grid[hidden] {
+    display: none;
+  }
+  .detail-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .stage-n {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent);
+  }
+  .detail-title {
+    margin-top: 12px;
+    font-size: 20px;
+    letter-spacing: -0.01em;
+  }
+  .detail-body {
+    margin-top: 8px;
+    color: var(--ink-2);
+  }
+  .detail-note {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--ink-3);
+  }
+  .codecard {
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--surface-2);
+  }
+  .codecard figcaption {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .dots {
+    display: inline-flex;
+    gap: 5px;
+  }
+  .dots i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--border);
+  }
+  .fname {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ink-2);
+  }
+  .lang {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .codecard :global(pre) {
+    margin: 0;
+    padding: 14px 16px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    overflow-x: auto;
+    background: var(--surface) !important;
+  }
+  @media (max-width: 880px) {
+    .detail-grid {
+      grid-template-columns: 1fr;
+    }
+    .stages {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .stages li::after {
+      display: none;
+    }
+  }
+  @media (max-width: 480px) {
+    .stages {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,92 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { title, summary, proves, status, stack, repo } = project.data;
+const statusLabel = { shipped: 'Shipped', 'in-progress': 'In progress', planned: 'Planned' }[status];
+---
+
+<article class="card">
+  <div class="top">
+    <span class={`status status-${status}`}>{statusLabel}</span>
+    {repo && <a class="repo" href={repo} aria-label={`${title} on GitHub`}>GitHub ↗</a>}
+  </div>
+  <h3><a href={`/projects/${project.id}/`}>{title}</a></h3>
+  <p class="summary">{summary}</p>
+  <p class="proves"><span>Shows:</span> {proves}</p>
+  <ul class="stack">
+    {stack.map((s) => <li class="chip">{s}</li>)}
+  </ul>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 22px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: border-color 0.15s ease, transform 0.15s ease;
+    box-shadow: var(--shadow-sm);
+  }
+  .card:hover {
+    border-color: var(--ink-3);
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .repo {
+    position: relative;
+    z-index: 1;
+    font-size: 13px;
+    color: var(--ink-3);
+    text-decoration: none;
+  }
+  .repo:hover {
+    color: var(--accent);
+  }
+  h3 {
+    font-size: 18px;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  h3 a {
+    text-decoration: none;
+  }
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .summary {
+    font-size: 15px;
+    color: var(--ink-2);
+  }
+  .proves {
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .proves span {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .stack {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 6px;
+  }
+</style>

@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { toolchain } from '../data/site';
+
+const site = [
+  { name: 'Astro', why: 'Static pages, Markdown for posts and case studies, almost no JavaScript shipped.' },
+  { name: 'GitHub Pages', why: 'Free hosting straight from the repo.' },
+  { name: 'GitHub Actions', why: 'Every push to main builds and deploys the site. No manual uploads.' },
+  { name: 'Plain CSS variables', why: 'Light theme by default, dark theme with one toggle, no CSS framework.' },
+];
+---
+
+<Base title="Uses" description="The tools Sadegh Baradaran works with and the stack this site runs on.">
+  <PageHeader eyebrow="Uses" title="What I work with" lede="The stack behind my day job, and what this site itself runs on." />
+  <div class="container body">
+    <section>
+      <h2>This site</h2>
+      <ul class="rows">
+        {
+          site.map((s) => (
+            <li>
+              <span class="name">{s.name}</span>
+              <span class="why">{s.why}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+    <section>
+      <h2>Day to day</h2>
+      <div class="groups">
+        {
+          toolchain.map((g) => (
+            <div>
+              <h3>{g.group}</h3>
+              <ul>
+                {g.items.map((i) => (
+                  <li class="chip">{i}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+    <section>
+      <h2>Homelab and desk setup</h2>
+      <p class="todo">Coming soon.</p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .body {
+    padding-bottom: 96px;
+  }
+  section + section {
+    margin-top: 56px;
+  }
+  h2 {
+    font-size: 20px;
+    letter-spacing: -0.01em;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .rows {
+    list-style: none;
+    padding: 0;
+  }
+  .rows li {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 24px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .name {
+    font-weight: 600;
+  }
+  .why {
+    color: var(--ink-2);
+  }
+  .groups {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 28px 24px;
+  }
+  h3 {
+    font-size: 14px;
+  }
+  .groups ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .todo {
+    margin-top: 16px;
+    color: var(--ink-3);
+  }
+  @media (max-width: 960px) {
+    .groups {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 640px) {
+    .groups {
+      grid-template-columns: 1fr;
+    }
+    .rows li {
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
+  }
+</style>

@@ -1,0 +1,178 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { profile, experience, toolchain, education, certifications, languages } from '../data/site';
+---
+
+<Base title="Resume" description="Resume of Sadegh Baradaran, DevOps & Cloud Platform Engineer.">
+  <PageHeader eyebrow="Resume" title={profile.name} lede={`${profile.role}. ${profile.availability}.`}>
+    <div class="ctas">
+      <a class="btn btn-primary" href={profile.cv} download>Download PDF</a>
+      <a class="btn" href={`mailto:${profile.email}`}>{profile.email}</a>
+    </div>
+  </PageHeader>
+  <div class="container cv">
+    <section>
+      <h2>Summary</h2>
+      <p class="lead">{profile.intro}</p>
+    </section>
+    <section>
+      <h2>Experience</h2>
+      {
+        experience.map((job) => (
+          <div class="job">
+            <div class="job-head">
+              <h3>
+                {job.role} <span>· {job.company}</span>
+              </h3>
+              <p>
+                {job.period} · {job.place}
+              </p>
+            </div>
+            <ul>
+              {job.points.map((p) => (
+                <li>{p}</li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </section>
+    <section>
+      <h2>Skills</h2>
+      <dl class="skills">
+        {
+          toolchain.map((g) => (
+            <div>
+              <dt>{g.group}</dt>
+              <dd>{g.items.join(', ')}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+    <section>
+      <h2>Education</h2>
+      {
+        education.map((e) => (
+          <div class="job">
+            <div class="job-head">
+              <h3>
+                {e.degree} <span>· {e.school}</span>
+              </h3>
+              <p>{e.period}</p>
+            </div>
+            {e.note && <p class="note">{e.note}</p>}
+          </div>
+        ))
+      }
+    </section>
+    <section class="split">
+      <div>
+        <h2>Certifications & courses</h2>
+        <p>{certifications.join(' · ')}</p>
+      </div>
+      <div>
+        <h2>Languages</h2>
+        <p>{languages.join(' · ')}</p>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .cv {
+    max-width: 860px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-bottom: 96px;
+  }
+  section {
+    padding-top: 36px;
+  }
+  h2 {
+    font-size: 13px;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    color: var(--accent);
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+  .lead {
+    color: var(--ink-2);
+  }
+  .job + .job {
+    margin-top: 24px;
+  }
+  .job-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .job-head h3 {
+    font-size: 17px;
+  }
+  .job-head h3 span {
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+  .job-head p {
+    font-size: 14px;
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+  }
+  .job ul {
+    margin-top: 8px;
+    padding-left: 18px;
+    color: var(--ink-2);
+  }
+  .job li + li {
+    margin-top: 4px;
+  }
+  .note {
+    color: var(--ink-2);
+    margin-top: 4px;
+  }
+  .skills {
+    margin: 0;
+  }
+  .skills div {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 16px;
+    padding: 6px 0;
+  }
+  .skills dt {
+    font-weight: 600;
+  }
+  .skills dd {
+    margin: 0;
+    color: var(--ink-2);
+  }
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+  .split p {
+    color: var(--ink-2);
+  }
+  @media (max-width: 640px) {
+    .skills div,
+    .split {
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
+    .split {
+      gap: 0;
+    }
+  }
+</style>
